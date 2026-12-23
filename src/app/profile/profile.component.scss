@@ -2442,10 +2442,12 @@
   .site-header {
     position: fixed;
     top: 1rem;
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(1200px, calc(100vw - 2rem));
+    left: 0;
+    right: var(--body-scrollbar-width, 0px);
+    width: min(1200px, calc(100vw - var(--body-scrollbar-width, 0px) - 2rem));
+    margin-inline: auto;
     margin-top: 0;
+    transform: none;
     box-sizing: border-box;
   }
 

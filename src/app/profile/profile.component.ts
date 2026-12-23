@@ -166,6 +166,7 @@ export class ProfileComponent {
       }
 
       this.applyTheme(this.theme());
+      this.bindBodyScrollbarWidth();
 
       const onScroll = (): void => {
         this.showJumpToTop.set(this.getViewportScrollTop() > 340);
@@ -210,6 +211,27 @@ export class ProfileComponent {
       if (this.narrowLayout()) {
         this.scheduleCheckersSwiperAttach();
       }
+    });
+  }
+
+  /**
+   * Desktop scrollbar lives on `body`, so `100vw` / fixed `50%` include the gutter.
+   * Keep `--body-scrollbar-width` in sync so the header can center on the same box as the page.
+   */
+  private bindBodyScrollbarWidth(): void {
+    const sync = (): void => {
+      const width = Math.max(0, window.innerWidth - this.document.body.clientWidth);
+      this.document.documentElement.style.setProperty('--body-scrollbar-width', `${width}px`);
+    };
+
+    sync();
+    window.addEventListener('resize', sync);
+    const observer = new ResizeObserver(sync);
+    observer.observe(this.document.body);
+    observer.observe(this.document.documentElement);
+    this.destroyRef.onDestroy(() => {
+      window.removeEventListener('resize', sync);
+      observer.disconnect();
     });
   }
 

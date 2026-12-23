@@ -2,14 +2,64 @@
   <div class="contact-copy glass-card" appScrollReveal>
     <h2 class="section-title">Contact Me</h2>
     <p>
-      For software and general work, reach me at
-      <a class="direct-link" href="mailto:harel.red@gmail.com">harel.red@gmail.com</a>
-      or
-      <a class="direct-link" href="mailto:harel.yerushalmi@gmail.com">harel.yerushalmi@gmail.com</a>.
+      Send a message with the form below. It goes straight to
+      <a class="direct-link" href="mailto:harel.red@gmail.com">harel.red@gmail.com</a>.
     </p>
+
+    @if (submitSuccess()) {
+      <div class="contact-success" role="status" aria-live="polite">
+        <p>Thanks — your message was sent.</p>
+        <button type="button" class="contact-submit contact-submit--secondary" (click)="sendAnother()">
+          Send another message
+        </button>
+      </div>
+    } @else {
+      <form class="contact-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="contact-honeypot" aria-hidden="true">
+          <label for="contactCompany">Company</label>
+          <input id="contactCompany" type="text" formControlName="company" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div class="contact-field">
+          <label for="contactName">Name</label>
+          <input id="contactName" type="text" formControlName="name" autocomplete="name" maxlength="120" />
+          @if (form.controls.name.invalid && form.controls.name.touched) {
+            <span class="contact-field__error">Please enter your name.</span>
+          }
+        </div>
+
+        <div class="contact-field">
+          <label for="contactEmail">Email</label>
+          <input id="contactEmail" type="email" formControlName="email" autocomplete="email" maxlength="200" />
+          @if (form.controls.email.invalid && form.controls.email.touched) {
+            <span class="contact-field__error">Please enter a valid email.</span>
+          }
+        </div>
+
+        <div class="contact-field">
+          <label for="contactMessage">Message</label>
+          <textarea id="contactMessage" formControlName="message" rows="6" maxlength="5000"></textarea>
+          @if (form.controls.message.invalid && form.controls.message.touched) {
+            <span class="contact-field__error">Please enter a message.</span>
+          }
+        </div>
+
+        <button type="submit" class="contact-submit" [disabled]="isSubmitting()" [attr.aria-busy]="isSubmitting()">
+          {{ isSubmitting() ? 'Sending…' : 'Send message' }}
+        </button>
+
+        @if (submitError()) {
+          <p class="contact-error" role="alert">{{ submitError() }}</p>
+        }
+      </form>
+    }
+
     <p>
-      For music-related topics, write to
-      <a class="direct-link" href="mailto:yerushalmi.rl@gmail.com">yerushalmi.rl@gmail.com</a>.
+      You can also write to
+      <a class="direct-link" href="mailto:harel.yerushalmi@gmail.com">harel.yerushalmi@gmail.com</a>
+      for software and general work, or
+      <a class="direct-link" href="mailto:yerushalmi.rl@gmail.com">yerushalmi.rl@gmail.com</a>
+      for music-related topics.
     </p>
     <div class="contact-actions">
       <p class="contact-whatsapp-kicker">Best option:</p>
