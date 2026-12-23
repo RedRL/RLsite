@@ -288,5 +288,7 @@ swiper-container.checkers-swiper {
   swiper-container.checkers-swiper::part(container) {
     overflow-x: hidden;
     overflow-y: visible;
+    padding-top: 0.9rem;
+    box-sizing: border-box;
   }
 }
