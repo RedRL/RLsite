@@ -2,13 +2,14 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
+import { EmailComposeDirective } from '../shared/email-compose.directive';
 import { ScrollRevealDirective } from '../shared/scroll-reveal.directive';
 import { ContactApiService } from './contact-api.service';
 
 @Component({
   selector: 'app-contact-me',
   standalone: true,
-  imports: [ReactiveFormsModule, ScrollRevealDirective],
+  imports: [ReactiveFormsModule, ScrollRevealDirective, EmailComposeDirective],
   templateUrl: './contact-me.component.html',
   styleUrl: './contact-me.component.scss'
 })

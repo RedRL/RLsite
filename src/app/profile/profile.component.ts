@@ -102,8 +102,8 @@ export class ProfileComponent {
     { label: 'WhatsApp', href: 'https://wa.me/972546602230', kind: 'whatsapp' }
   ];
   protected readonly stats = [
-    { value: '19', label: 'Years since my first line of code' },
-    { value: '3', label: 'Years of "hands-on" experience' },
+    { value: '20', label: 'Years since my first line of code' },
+    { value: '4', label: 'Years of "hands-on" experience' },
     { value: '100%', label: 'Devoted to whatever it is I am working on' }
   ] as const;
   protected readonly checkersScreens: readonly ShowcaseImage[] = [

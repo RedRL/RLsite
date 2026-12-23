@@ -1,0 +1,102 @@
+.email-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.email-dialog__panel {
+  position: relative;
+  width: min(100%, 26rem);
+  padding: 2rem 1.5rem 1.5rem;
+  border-radius: 1.6rem;
+  border: 1px solid var(--border);
+  background: var(--surface-strong);
+  box-shadow: var(--shadow);
+  text-align: center;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.email-dialog__close {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--text);
+  }
+}
+
+.email-dialog__title {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.email-dialog__address {
+  margin: 0.5rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.email-dialog__options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.email-dialog__option {
+  display: block;
+  width: 100%;
+  padding: 0.85rem 1.2rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text);
+  background: var(--surface-soft);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 220ms ease,
+    box-shadow 180ms ease,
+    border-color 220ms ease;
+}
+
+.email-dialog__option:hover,
+.email-dialog__option:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.email-dialog__option--gmail {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: linear-gradient(135deg, var(--primary-strong), var(--primary));
+  color: #fff;
+}
+
+.email-dialog__option--gmail:hover,
+.email-dialog__option--gmail:focus-visible {
+  box-shadow: 0 20px 40px rgba(26, 155, 130, 0.34);
+}
