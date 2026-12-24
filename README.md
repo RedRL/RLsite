@@ -1,6 +1,6 @@
 # RLsite
 
-Personal portfolio site for Harel J. Yerushalmi, built with Angular as a single-page experience for presenting software projects, machine learning work, music releases, and contact details.
+Personal portfolio site for Harel J. Yerushalmi, built with Angular as a single-page experience for presenting software projects, machine learning work, personalized clips, music releases, and contact details.
 
 ## Highlights
 
@@ -12,6 +12,7 @@ Personal portfolio site for Harel J. Yerushalmi, built with Angular as a single-
   - `License Plate Recognition on AWS` with architecture summary and visual flow
   - `Machine Learning Projects` carousel
   - GitHub callout for more work
+- Clips section linking to the Yerushalmi AI clips and weddings pages, with banners and a Hebrew example clip
 - Music section with three video cards and in-page YouTube modal playback
 - Simplified contact section with email options and WhatsApp CTA
 - Light and dark themes with animated purple/teal accent styling

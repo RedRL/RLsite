@@ -1,24 +1,80 @@
 <main class="profile-shell">
   <div class="backdrop-grid" aria-hidden="true"></div>
 
-  <header class="site-header glass-card">
-    <a
-      class="brand"
-      [attr.href]="narrowLayout() ? '#hero-title-anchor' : '#home'"
-      (click)="scrollToSection(narrowLayout() ? 'hero-title-anchor' : 'home'); $event.preventDefault()">
-      <span class="brand-copy">Yerushalmi</span>
-      <span class="brand-mark">RL</span>
-    </a>
+  <header class="site-header glass-card" [class.menu-open]="mobileMenuOpen()">
+    <div class="header-bar">
+      <a
+        class="brand"
+        [attr.href]="narrowLayout() ? '#hero-title-anchor' : '#home'"
+        (click)="onBrandClick($event)">
+        <span class="brand-copy">Yerushalmi</span>
+        <span class="brand-mark">RL</span>
+      </a>
 
-    <nav class="navigation" aria-label="Primary">
-      @for (item of navItems; track item.target) {
-        <a href="#{{ item.target }}" (click)="scrollToSection(item.target); $event.preventDefault()">
-          {{ item.label }}
-        </a>
-      }
-    </nav>
+      <nav class="navigation" aria-label="Primary">
+        @for (item of navItems; track item.target) {
+          <a href="#{{ item.target }}" (click)="scrollToSection(item.target); $event.preventDefault()">
+            {{ item.label }}
+          </a>
+        }
+      </nav>
 
-    <div class="header-actions">
+      <div class="header-actions">
+        <div class="theme-switch glass-card" role="group" aria-label="Theme toggle">
+          <button
+            type="button"
+            [class.active]="theme() === 'light'"
+            (click)="setTheme('light')">
+            Light
+          </button>
+          <button
+            type="button"
+            [class.active]="theme() === 'dark'"
+            (click)="setTheme('dark')">
+            Dark
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="menu-toggle"
+          [class.open]="mobileMenuOpen()"
+          (click)="toggleMobileMenu($event)"
+          [attr.aria-expanded]="mobileMenuOpen()"
+          aria-controls="mobile-nav"
+          [attr.aria-label]="mobileMenuOpen() ? 'Close navigation menu' : 'Open navigation menu'">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="menu-backdrop"
+      [class.visible]="mobileMenuOpen()"
+      (click)="closeMobileMenu()"
+      tabindex="-1"
+      aria-label="Close menu"></button>
+
+    <nav
+      id="mobile-nav"
+      class="mobile-nav"
+      [class.open]="mobileMenuOpen()"
+      [attr.aria-hidden]="!mobileMenuOpen()"
+      [attr.inert]="mobileMenuOpen() ? null : ''"
+      aria-label="Primary"
+      (click)="$event.stopPropagation()">
+      <ul>
+        @for (item of navItems; track item.target) {
+          <li>
+            <a href="#{{ item.target }}" (click)="navigateFromMenu(item.target, $event)">
+              {{ item.label }}
+            </a>
+          </li>
+        }
+      </ul>
       <div class="theme-switch glass-card" role="group" aria-label="Theme toggle">
         <button
           type="button"
@@ -33,7 +89,7 @@
           Dark
         </button>
       </div>
-    </div>
+    </nav>
   </header>
 
   <section id="home" class="hero-section">
@@ -654,6 +710,89 @@
     }
   </section>
 
+  <section id="clips" class="content-section clips-section">
+    <div class="section-intro" appScrollReveal>
+      <h2 class="section-title">Clips</h2>
+      <p class="section-copy">
+        Personal songs and music videos built from photos and a story, through Yerushalmi AI.
+        There is a general clips page and a dedicated weddings page.
+      </p>
+    </div>
+
+    <div class="clips-grid">
+      <a
+        class="music-card glass-card clips-card"
+        href="https://yerushalmi.ai/clips"
+        target="_blank"
+        rel="noreferrer"
+        appScrollReveal
+        [revealDelay]="80">
+        <span class="clips-card__media">
+          <img
+            src="assets/images/clips/clips-banner.jpg"
+            alt="Yerushalmi AI general clips page banner">
+        </span>
+        <span class="music-card__body">
+          <span class="music-card__eyebrow">General clips</span>
+          <h3>Songs and music videos</h3>
+          <p>
+            Birthdays, bar and bat mitzvahs, family gifts, and personal clips made from your photos.
+          </p>
+          <span class="inline-link project-github-link music-card__link">Open clips page</span>
+        </span>
+      </a>
+
+      <a
+        class="music-card glass-card clips-card"
+        href="https://yerushalmi.ai/weddings"
+        target="_blank"
+        rel="noreferrer"
+        appScrollReveal
+        [revealDelay]="140">
+        <span class="clips-card__media">
+          <img
+            src="assets/images/clips/weddings-banner.jpg"
+            alt="Yerushalmi AI weddings page banner">
+        </span>
+        <span class="music-card__body">
+          <span class="music-card__eyebrow">Weddings</span>
+          <h3>Wedding clips</h3>
+          <p>
+            A personal music video to screen at the wedding, built from your photos and love story.
+          </p>
+          <span class="inline-link project-github-link music-card__link">Open weddings page</span>
+        </span>
+      </a>
+    </div>
+
+    <article class="music-card glass-card clips-sample" appScrollReveal [revealDelay]="200">
+      <button
+        type="button"
+        class="music-card__media"
+        (click)="openMusicVideo('7pcjSw9pBPc', 'בייבילישס')"
+        aria-label="Watch the Hebrew בייבילישס clip">
+        <img
+          src="https://img.youtube.com/vi/7pcjSw9pBPc/hqdefault.jpg"
+          alt="Thumbnail for the Hebrew בייבילישס wedding clip">
+        <span class="music-card__play" aria-hidden="true">&#9658;</span>
+      </button>
+      <div class="music-card__body">
+        <span class="music-card__eyebrow">Example clip</span>
+        <h3>בייבילישס</h3>
+        <p>
+          A wedding presentation clip for Paz and Harel, shown here in the Hebrew version.
+        </p>
+        <a
+          class="inline-link project-github-link music-card__link"
+          href="https://www.youtube.com/watch?v=7pcjSw9pBPc"
+          target="_blank"
+          rel="noreferrer">
+          View on YouTube
+        </a>
+      </div>
+    </article>
+  </section>
+
   <section id="music" class="content-section music-section">
     <div class="section-intro" appScrollReveal>
       <h2 class="section-title">Music</h2>
@@ -779,19 +918,6 @@
   <section id="contact" class="content-section contact-section">
     <app-contact-me></app-contact-me>
   </section>
-
-  @if (narrowLayout()) {
-    <button
-      type="button"
-      class="jump-to-top glass-card"
-      [class.jump-to-top--visible]="showJumpToTop()"
-      (click)="scrollToTop()"
-      aria-label="Jump to top">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 5.5 5 13h4v7h6v-7h4L12 5.5Z" />
-      </svg>
-    </button>
-  }
 
   <footer class="site-footer">
     <span>&copy; {{ currentYear }} Harel Yerushalmi</span>

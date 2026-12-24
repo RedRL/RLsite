@@ -6,6 +6,7 @@ import {
   CUSTOM_ELEMENTS_SCHEMA,
   DestroyRef,
   ElementRef,
+  HostListener,
   PLATFORM_ID,
   inject,
   NgZone,
@@ -72,6 +73,7 @@ export class ProfileComponent {
   private readonly storageKey = 'rlsite-theme';
   private readonly mobileScrollMaxWidthPx = 820;
   private readonly mobileSectionScrollExtraPx = 36;
+  private suppressMenuScrollCloseUntil = 0;
   private readonly checkersSwiperHost = viewChild<ElementRef<HTMLElement>>('checkersSwiper');
   private checkersSwiperUnsubSlideSync: (() => void) | null = null;
   private checkersSwiperDomCleanups: Array<() => void> = [];
@@ -84,14 +86,15 @@ export class ProfileComponent {
   protected readonly activeMusicVideo = signal<MusicVideoOverlay | null>(null);
   protected readonly theme = signal<ThemeMode>('dark');
   protected readonly phonePreviewOpen = signal(false);
-  protected readonly showJumpToTop = signal(false);
   /** When true, use mobile layout (Swiper checkers, phone preview, etc.); desktop matches master. */
   protected readonly narrowLayout = signal(false);
+  protected readonly mobileMenuOpen = signal(false);
   protected readonly currentYear = new Date().getFullYear();
   protected readonly checkersVisibleOffsets = [-1, 0, 1] as const;
   protected readonly navItems: readonly NavItem[] = [
     { label: 'About', target: 'about' },
     { label: 'Projects', target: 'projects' },
+    { label: 'Clips', target: 'clips' },
     { label: 'Music', target: 'music' },
     { label: 'Contact', target: 'contact' }
   ];
@@ -168,21 +171,12 @@ export class ProfileComponent {
       this.applyTheme(this.theme());
       this.bindBodyScrollbarWidth();
 
-      const onScroll = (): void => {
-        this.showJumpToTop.set(this.getViewportScrollTop() > 340);
-      };
-
-      window.addEventListener('scroll', onScroll, { passive: true });
-      onScroll();
-      this.destroyRef.onDestroy(() => {
-        window.removeEventListener('scroll', onScroll);
-      });
-
       const mq = window.matchMedia(`(max-width: ${this.mobileScrollMaxWidthPx}px)`);
       const onMq = (): void => {
         const narrow = mq.matches;
         this.narrowLayout.set(narrow);
         if (!narrow) {
+          this.closeMobileMenu();
           this.teardownCheckersSwiperDotSync();
         } else {
           this.scheduleCheckersSwiperAttach();
@@ -434,6 +428,59 @@ export class ProfileComponent {
     this.applyTheme(theme);
   }
 
+  protected toggleMobileMenu(event: Event): void {
+    event.stopPropagation();
+    this.suppressMenuScrollCloseUntil = Date.now() + 280;
+    this.mobileMenuOpen.update((open) => !open);
+  }
+
+  protected closeMobileMenu(): void {
+    this.mobileMenuOpen.set(false);
+  }
+
+  protected onBrandClick(event: Event): void {
+    event.preventDefault();
+    this.closeMobileMenu();
+    this.scrollToSection(this.narrowLayout() ? 'hero-title-anchor' : 'home');
+  }
+
+  protected navigateFromMenu(sectionId: string, event: Event): void {
+    event.preventDefault();
+    this.closeMobileMenu();
+    this.scrollToSection(sectionId);
+  }
+
+  @HostListener('window:scroll')
+  protected onWindowScroll(): void {
+    if (Date.now() < this.suppressMenuScrollCloseUntil) {
+      return;
+    }
+
+    if (this.mobileMenuOpen() && this.narrowLayout()) {
+      this.closeMobileMenu();
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  protected onEscapeKey(): void {
+    this.closeMobileMenu();
+  }
+
+  @HostListener('document:click', ['$event'])
+  protected onDocumentClick(event: MouseEvent): void {
+    if (!this.mobileMenuOpen() || !this.narrowLayout()) {
+      return;
+    }
+
+    const target = event.target;
+    const header = this.document.querySelector('.site-header');
+    if (!(target instanceof Node) || header?.contains(target)) {
+      return;
+    }
+
+    this.closeMobileMenu();
+  }
+
   protected scrollToSection(sectionId: string): void {
     if (!isPlatformBrowser(this.platformId)) {
       return;
@@ -462,14 +509,16 @@ export class ProfileComponent {
     }
 
     let headerOffset = 12;
+    let headerIsSticky = false;
 
     if (header instanceof HTMLElement) {
       const headerPosition = window.getComputedStyle(header).position;
-      headerOffset = headerPosition === 'sticky' ? header.getBoundingClientRect().height + 6 : 12;
+      headerIsSticky = headerPosition === 'sticky';
+      headerOffset = headerIsSticky ? header.getBoundingClientRect().height + 6 : 12;
     }
 
     const scrollFurtherDown =
-      sectionId !== 'hero-title-anchor' ? this.mobileSectionScrollExtraPx : 0;
+      !headerIsSticky && sectionId !== 'hero-title-anchor' ? this.mobileSectionScrollExtraPx : 0;
 
     const targetTop =
       this.getViewportScrollTop() +
@@ -478,14 +527,6 @@ export class ProfileComponent {
       scrollFurtherDown;
 
     this.scrollViewportTo(targetTop, 'smooth');
-  }
-
-  protected scrollToTop(): void {
-    if (!isPlatformBrowser(this.platformId)) {
-      return;
-    }
-
-    this.scrollViewportTo(0, 'smooth');
   }
 
   protected openPhonePreview(): void {
